@@ -1,0 +1,63 @@
+name: Deploy to DigitalOcean Droplet
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install doctl
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Log in to DigitalOcean Container Registry
+        run: doctl registry login --expiry-seconds 1200
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.REGISTRY_NAME }}/ramble
+          tags: |
+            type=sha,prefix=,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Trigger deployment on Droplet
+        env:
+          DROPLET_ID: ${{ secrets.DROPLET_ID }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          KEY_PATH="$RUNNER_TEMP/deploy_key"
+          trap 'rm -f "$KEY_PATH"' EXIT
+          printf "%s\n" "$SSH_KEY" > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+
+          TAG=$(echo "$COMMIT_SHA" | cut -c1-7)
+
+          export SSH_OPTS="-o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null"
+          doctl compute ssh "$DROPLET_ID" \
+            --ssh-user deployer \
+            --ssh-key-path "$KEY_PATH" \
+            --ssh-command "/home/deployer/deploy.sh $TAG"
