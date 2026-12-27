@@ -49,14 +49,22 @@ jobs:
           SSH_KEY: ${{ secrets.SSH_KEY }}
           COMMIT_SHA: ${{ github.sha }}
         run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          cat << 'EOF' > ~/.ssh/config
+          Host *
+            StrictHostKeyChecking no
+            UserKnownHostsFile /dev/null
+          EOF
+          chmod 600 ~/.ssh/config
+
           KEY_PATH="$RUNNER_TEMP/deploy_key"
-          trap 'rm -f "$KEY_PATH"' EXIT
+          trap 'rm -f "$KEY_PATH" ~/.ssh/config' EXIT
           printf "%s\n" "$SSH_KEY" > "$KEY_PATH"
           chmod 600 "$KEY_PATH"
 
           TAG=$(echo "$COMMIT_SHA" | cut -c1-7)
 
-          export SSH_OPTS="-o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null"
           doctl compute ssh "$DROPLET_ID" \
             --ssh-user deployer \
             --ssh-key-path "$KEY_PATH" \
