@@ -10,6 +10,11 @@ defmodule Ramble.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
+      releases: [
+        ramble: [
+          steps: [:assemble, &ShelllessRelease.harden/1]
+        ]
+      ],
       listeners: [Phoenix.CodeReloader]
     ]
   end
@@ -38,7 +43,8 @@ defmodule Ramble.MixProject do
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:tailwind, "~> 0.3", runtime: Mix.env() == :dev},
       {:jason, "~> 1.2"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:shellless_release, "~> 0.1.0"}
     ]
   end
 

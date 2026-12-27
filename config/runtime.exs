@@ -24,12 +24,7 @@ config :ramble, RambleWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
 if config_env() == :prod do
-  database_path =
-    System.get_env("DATABASE_PATH") ||
-      raise """
-      environment variable DATABASE_PATH is missing.
-      For example: /etc/ramble/ramble.db
-      """
+  database_path = System.get_env("DATABASE_PATH") || "/data/ramble.db"
 
   config :ramble, Ramble.Repo,
     database: database_path,
