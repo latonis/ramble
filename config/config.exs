@@ -23,12 +23,4 @@ config :logger, :default_formatter,
 
 config :phoenix, :json_library, Jason
 
-config :shellless_release,
-  require_tls: false,
-  epmdless: true,
-  extra_entry_points: ["ramble"],
-  tasks: [
-    migrate: "Ramble.Release.migrate()"
-  ]
-
 import_config "#{config_env()}.exs"
