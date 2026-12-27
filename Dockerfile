@@ -7,7 +7,7 @@ ARG RUNNER_IMAGE="debian:bookworm-slim"
 FROM ${ELIXIR_IMAGE} AS builder
 
 RUN apt-get update -y && \
-    apt-get install -y --no-install-recommends build-essential git && \
+    apt-get install -y --no-install-recommends build-essential git ca-certificates && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
