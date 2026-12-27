@@ -1,0 +1,78 @@
+@import "tailwindcss" source(none);
+@source "../../lib/ramble_web";
+
+@theme {
+  --color-tuscan-sun-50: #fdf7e7;
+  --color-tuscan-sun-100: #fbeed0;
+  --color-tuscan-sun-200: #f7dda1;
+  --color-tuscan-sun-300: #f4cd71;
+  --color-tuscan-sun-400: #f0bc42;
+  --color-tuscan-sun-500: #ecab13;
+  --color-tuscan-sun-600: #bd890f;
+  --color-tuscan-sun-700: #8e670b;
+  --color-tuscan-sun-800: #5e4408;
+  --color-tuscan-sun-900: #2f2204;
+  --color-tuscan-sun-950: #211803;
+
+  --color-lime-cream-50: #fbffe5;
+  --color-lime-cream-100: #f7ffcc;
+  --color-lime-cream-200: #f0ff99;
+  --color-lime-cream-300: #e8ff66;
+  --color-lime-cream-400: #e0ff33;
+  --color-lime-cream-500: #d9ff00;
+  --color-lime-cream-600: #adcc00;
+  --color-lime-cream-700: #829900;
+  --color-lime-cream-800: #576600;
+  --color-lime-cream-900: #2b3300;
+  --color-lime-cream-950: #1e2400;
+
+  --color-vanilla-custard-50: #fffce5;
+  --color-vanilla-custard-100: #fff8cc;
+  --color-vanilla-custard-200: #fff199;
+  --color-vanilla-custard-300: #ffeb66;
+  --color-vanilla-custard-400: #ffe433;
+  --color-vanilla-custard-500: #ffdd00;
+  --color-vanilla-custard-600: #ccb100;
+  --color-vanilla-custard-700: #998500;
+  --color-vanilla-custard-800: #665800;
+  --color-vanilla-custard-900: #332c00;
+  --color-vanilla-custard-950: #241f00;
+
+  --color-tea-green-50: #eefee7;
+  --color-tea-green-100: #dcfccf;
+  --color-tea-green-200: #bafa9e;
+  --color-tea-green-300: #97f76e;
+  --color-tea-green-400: #74f53d;
+  --color-tea-green-500: #52f20d;
+  --color-tea-green-600: #41c20a;
+  --color-tea-green-700: #319108;
+  --color-tea-green-800: #216105;
+  --color-tea-green-900: #103003;
+  --color-tea-green-950: #0b2202;
+
+  --color-deep-mocha-50: #f4f1f0;
+  --color-deep-mocha-100: #e9e4e2;
+  --color-deep-mocha-200: #d4c9c4;
+  --color-deep-mocha-300: #beaea7;
+  --color-deep-mocha-400: #a8928a;
+  --color-deep-mocha-500: #93776c;
+  --color-deep-mocha-600: #755f57;
+  --color-deep-mocha-700: #584841;
+  --color-deep-mocha-800: #3b302b;
+  --color-deep-mocha-900: #1d1816;
+  --color-deep-mocha-950: #15110f;
+}
+
+a {
+  color: var(--color-tuscan-sun-800);
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--color-tuscan-sun-500) 45%, transparent);
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+a:hover {
+  color: var(--color-tuscan-sun-950);
+  text-decoration-color: var(--color-tuscan-sun-800);
+}
+
