@@ -1,7 +1,7 @@
 # -----------------------------------------------------------------------------
 # Stage 1: Build the hardened, shell-free release
 # -----------------------------------------------------------------------------
-ARG ELIXIR_IMAGE="elixir:1.20-otp-29-slim"
+ARG ELIXIR_IMAGE="elixir:1.18-otp-27-slim"
 ARG DISTROLESS_IMAGE="gcr.io/distroless/cc-debian12:nonroot"
 
 FROM ${ELIXIR_IMAGE} AS builder
@@ -50,12 +50,18 @@ FROM ${DISTROLESS_IMAGE}
 
 WORKDIR /app
 
+# Copy runtime shared libraries required by the BEAM and :crypto from builder
+# (matching Debian 12 bookworm glibc/openssl/ncurses)
+COPY --from=builder /lib/x86_64-linux-gnu/libtinfo.so.6* /lib/x86_64-linux-gnu/
+COPY --from=builder /lib/x86_64-linux-gnu/libcrypto.so.3* /lib/x86_64-linux-gnu/
+
 # Copy the release and pre-permissioned data directory
 COPY --from=builder --chown=nonroot:nonroot /app/_build/prod/rel/ramble ./
 COPY --from=builder --chown=nonroot:nonroot /app/data /data
 
 ENV MIX_ENV=prod \
     PORT=4000 \
+    PHX_SERVER=true \
     DATABASE_PATH=/data/ramble.db
 
 EXPOSE 4000
