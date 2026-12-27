@@ -24,6 +24,7 @@ ENV MIX_ENV=prod
 # Cache dependencies layer
 COPY mix.exs mix.lock ./
 RUN mix deps.get --only prod && \
+    sed -i 's/char buf\[2048\];/char buf[PATH_MAX];/' deps/shellless_release/priv/launcher/start.c && \
     mix deps.compile
 
 # Copy application configuration and sources
