@@ -1,13 +1,44 @@
-name: Deploy to DigitalOcean Droplet
+name: Build, publish, and deploy
 
 on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
-  deploy:
+  build:
+    name: Build and test
     runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: '1.18.4'
+          otp-version: '27.3'
+
+      - name: Install dependencies
+        run: mix deps.get
+
+      - name: Run precommit checks
+        run: mix precommit
+
+  publish:
+    name: Publish image
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.tag.outputs.value }}
 
     steps:
       - name: Checkout repository
@@ -43,11 +74,26 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Set image tag output
+        id: tag
+        run: printf 'value=%.7s\n' "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy image
+    needs: publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install doctl
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
       - name: Trigger deployment on Droplet
         env:
           DROPLET_ID: ${{ secrets.DROPLET_ID }}
           SSH_KEY: ${{ secrets.SSH_KEY }}
-          COMMIT_SHA: ${{ github.sha }}
+          IMAGE_TAG: ${{ needs.publish.outputs.image_tag }}
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
@@ -63,9 +109,7 @@ jobs:
           printf "%s\n" "$SSH_KEY" > "$KEY_PATH"
           chmod 600 "$KEY_PATH"
 
-          TAG=$(echo "$COMMIT_SHA" | cut -c1-7)
-
           doctl compute ssh "$DROPLET_ID" \
             --ssh-user deployer \
             --ssh-key-path "$KEY_PATH" \
-            --ssh-command "/home/deployer/deploy.sh $TAG"
+            --ssh-command "/home/deployer/deploy.sh $IMAGE_TAG"
